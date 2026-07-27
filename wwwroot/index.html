@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
+<title>Kooperatif Aidat Takip Sistemi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ============ GİRİŞ ============ -->
+<div id="loginView" class="login">
+  <div class="card">
+    <div class="brand" style="margin-bottom:1rem"><div class="logo">🏢</div> Kooperatif Aidat Takip</div>
+    <p class="muted" style="font-size:13px;margin-top:0">Kullanıcı adı ve şifreniz ile giriş yapın.</p>
+    <label>Kullanıcı Adı</label>
+    <input id="loginUser" autocomplete="username" placeholder="kullanıcı adı">
+    <label>Şifre</label>
+    <input id="loginPass" type="password" autocomplete="current-password" placeholder="şifre">
+    <button style="width:100%;margin-top:1rem" id="loginBtn">Giriş Yap</button>
+    <div id="loginErr" class="err hide"></div>
+    <div class="divider"></div>
+    <p class="muted" style="font-size:12px">Varsayılan yönetici: <b>admin</b> / <b>admin</b></p>
+  </div>
+</div>
+
+<!-- ============ UYGULAMA ============ -->
+<div id="appView" class="hide">
+  <div class="topbar ap-topbar">
+    <div class="ap-brand">
+      <div class="ap-logo">KA</div>
+      <div class="ap-brand-text">
+        <span class="ap-brand-title">Kooperatif Aidat Takip</span>
+        <span class="ap-brand-sub">YÖNETİCİ PANELİ</span>
+      </div>
+    </div>
+    <div class="ap-topbar-right">
+      <div class="ap-userchip">
+        <div class="ap-userchip-avatar" id="apAvatar">—</div>
+        <div class="ap-userchip-text">
+          <span class="ap-userchip-name" id="apName">—</span>
+          <span class="ap-userchip-email" id="apEmail">—</span>
+        </div>
+        <span class="ap-admin-badge">ADMIN</span>
+      </div>
+      <button class="ap-logoutbtn" id="logoutBtn">Çıkış</button>
+    </div>
+  </div>
+
+  <!-- ---- ÜYE PANELİ ---- -->
+  <div id="memberView" class="hide" data-theme="dark">
+    <div class="mv-wrap">
+      <header class="mv-topbar">
+        <div class="mv-brand">
+          <div class="mv-logo-box"><img src="gazicity-logo.jpg" alt="Gazi City"></div>
+          <div class="mv-divider"></div>
+          <div>
+            <div class="mv-brand-name">Gazi City Kooperatifi</div>
+            <div class="mv-brand-sub">Üye Aidat Portalı</div>
+          </div>
+        </div>
+        <div class="mv-actions">
+          <button class="mv-iconbtn" id="mThemeBtn" title="Tema değiştir"><span id="mThemeIcon">☀</span><span id="mThemeLabel">Açık tema</span></button>
+          <button class="mv-iconbtn" id="mLogoutBtn"><span>↪</span> Çıkış</button>
+        </div>
+      </header>
+
+      <section class="mv-card mv-member-header">
+        <div class="mv-member-left">
+          <div class="mv-avatar" id="mAvatar">—</div>
+          <div>
+            <div class="mv-label">Üye</div>
+            <h2 id="mName">Üye</h2>
+            <div class="mv-kod">Üye Kodu · <b id="mKod">—</b></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="mv-btn mv-btn-outline" href="https://drive.google.com/drive/folders/1e0tROB9hCNH_PSkwSaURySDJlvIsN-Af?usp=sharing" target="_blank" rel="noopener noreferrer"><span>📁</span> Kooperatif Dosyaları</a>
+          <button class="mv-btn mv-btn-grad" id="mExportBtn"><span>⤓</span> Excel İndir</button>
+        </div>
+      </section>
+
+      <div id="mUnitsList"></div>
+
+      <h2 class="mv-section-title"><span class="mv-section-bar"></span>Finansal Özet</h2>
+      <section class="mv-cards" id="mStats"></section>
+
+      <section class="mv-card">
+        <div class="mv-card-head mv-between mv-finance-toggle" id="mFinanceToggle">
+          <div class="mv-card-head-l"><span class="mv-head-chip">▤</span><h3>Kooperatif Mali Bilgileri</h3></div>
+          <span class="mv-chevron" id="mFinanceChevron">▾</span>
+        </div>
+        <div id="mFinanceBody" class="hide">
+          <div class="mv-subtabs">
+            <button class="mv-subtab active" data-msub="gider">Gider Takibi</button>
+            <button class="mv-subtab" data-msub="borclar">Kooperatif Borçları</button>
+            <button class="mv-subtab" data-msub="demirbas">Demirbaş Listesi</button>
+          </div>
+
+          <div id="mSub-gider" class="mv-subpane">
+            <div class="mv-filter-row">
+              <select id="mExpYear"></select>
+              <select id="mExpMonth"></select>
+            </div>
+            <div style="overflow-x:auto">
+              <table class="mv-table-mini">
+                <thead><tr><th>Giderin Tarihi</th><th class="num">Gider Tutarı</th><th>Fatura/Makbuz No</th><th>Açıklama</th></tr></thead>
+                <tbody id="mExpTable"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="mSub-borclar" class="mv-subpane hide">
+            <div style="overflow-x:auto">
+              <table class="mv-table-mini">
+                <thead><tr><th>Alacaklı</th><th>Açıklama</th><th class="num">Tutar</th><th>Güncelleme</th></tr></thead>
+                <tbody id="mDebtTable"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div id="mSub-demirbas" class="mv-subpane hide">
+            <div style="overflow-x:auto">
+              <table class="mv-table-mini">
+                <thead><tr><th>Demirbaş Adı</th><th class="num">Adedi</th><th>Alış Tarihi</th><th class="num">Alış Tutarı</th></tr></thead>
+                <tbody id="mAssetTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mv-grid">
+        <div class="mv-card">
+          <div class="mv-card-head"><span class="mv-head-chip">✉</span><h3>İletişim Bilgilerim</h3></div>
+          <p class="mv-hint">Bilgilerinizi güncel tutun; bildirimler bu bilgilere gönderilir.</p>
+          <div class="mv-form-grid">
+            <label class="mv-field"><span>E-posta</span>
+              <span class="mv-input-icon-wrap"><span class="mv-input-icon">✉</span><input id="mEmail" type="email" placeholder="ornek@eposta.com"></span>
+            </label>
+            <label class="mv-field"><span>Telefon</span>
+              <span class="mv-input-icon-wrap"><span class="mv-input-icon">☎</span><input id="mPhone" type="tel" placeholder="05xx xxx xx xx"></span>
+            </label>
+            <label class="mv-field mv-field-full"><span>Adres</span><textarea id="mAddress" rows="2" placeholder="adres"></textarea></label>
+          </div>
+          <div class="mv-form-actions">
+            <button class="mv-btn mv-btn-grad" id="mContactSaveBtn"><span>✓</span> Kaydet</button>
+            <div class="mv-saved-msg" id="mContactMsg"></div>
+          </div>
+        </div>
+
+        <div class="mv-card mv-table-card" id="mLedgerCard">
+          <div class="mv-print-only" id="mPrintHeader"></div>
+          <div class="mv-card-head mv-between">
+            <div class="mv-card-head-l"><span class="mv-head-chip">☰</span><h3>Borç / Ödeme / Faiz Hareket Dökümü</h3></div>
+            <div class="mv-table-actions">
+              <div class="mv-rowcount" id="mRowCount">0 hareket</div>
+              <button class="mv-minibtn" id="mToolExcel" title="Excel olarak aktar"><span>▤</span> Excel</button>
+              <button class="mv-minibtn" id="mToolPrint" title="Yazdır"><span>⎙</span> Yazdır</button>
+              <button class="mv-minibtn" id="mToolMail" title="E-posta ile gönder"><span>✉</span> E-posta</button>
+            </div>
+          </div>
+          <div class="mv-legend">
+            <div><span class="mv-dot mv-dot-debt"></span>Borç</div>
+            <div><span class="mv-dot mv-dot-pay"></span>Ödeme</div>
+            <div><span class="mv-dot mv-dot-int"></span>Faiz</div>
+          </div>
+          <div class="mv-tscroll">
+            <table class="mv-table">
+              <thead><tr>
+                <th class="mv-sticky">Tarih</th><th>İşlem</th><th>Tip</th><th>Açıklama</th>
+                <th class="num">Borç</th><th class="num">Ödeme</th><th class="num">Faiz</th><th class="num">Bakiye</th><th></th>
+              </tr></thead>
+              <tbody id="mLedger"></tbody>
+              <tfoot id="mLedgerFoot"></tfoot>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <div class="mv-footer-note">Gazi City Kooperatifi · Üye Aidat Portalı — bakiyeler yürüyen toplam olarak gösterilir.</div>
+    </div>
+  </div>
+
+  <!-- ---- ADMIN PANELİ ---- -->
+  <div id="adminView" class="ap hide">
+    <nav class="ap-sidebar">
+      <div class="ap-nav-label">MENÜ</div>
+      <button class="ap-navitem active" data-tab="dashboard"><span class="ap-navdot"></span>Genel Bakış</button>
+      <button class="ap-navitem" data-tab="crm"><span class="ap-navdot"></span>CRM / Görevler</button>
+      <button class="ap-navitem" data-tab="uyeler"><span class="ap-navdot"></span>Üyeler</button>
+      <button class="ap-navitem" data-tab="giris"><span class="ap-navdot"></span>Borç / Ödeme Girişi</button>
+      <button class="ap-navitem" data-tab="toplu"><span class="ap-navdot"></span>Toplu Borçlandırma</button>
+      <button class="ap-navitem" data-tab="topluodeme"><span class="ap-navdot"></span>Toplu Ödeme Girişi</button>
+      <button class="ap-navitem" data-tab="bankaodeme"><span class="ap-navdot"></span>Banka Ödeme Yükle</button>
+      <button class="ap-navitem" data-tab="eposta"><span class="ap-navdot"></span>E-posta Bildirim</button>
+      <button class="ap-navitem" data-tab="yedekleme"><span class="ap-navdot"></span>Yedekleme</button>
+      <button class="ap-navitem" data-tab="daireler"><span class="ap-navdot"></span>Kooperatif Daireleri</button>
+      <button class="ap-navitem" data-tab="gider"><span class="ap-navdot"></span>Gider Takibi</button>
+      <button class="ap-navitem" data-tab="borclar"><span class="ap-navdot"></span>Kooperatif Borçları</button>
+      <button class="ap-navitem" data-tab="demirbas"><span class="ap-navdot"></span>Demirbaş Listesi</button>
+      <button class="ap-navitem" data-tab="param"><span class="ap-navdot"></span>Parametreler</button>
+      <button class="ap-navitem" data-tab="degisiklik"><span class="ap-navdot"></span>Üye Bilgi Değişiklikleri</button>
+      <div class="ap-nav-footer">Son senkronizasyon<br><span id="apSyncTime" class="ap-mono">—</span></div>
+    </nav>
+
+    <main class="ap-main">
+      <!-- TAB: Dashboard -->
+      <div id="tab-dashboard" class="tabpane">
+        <div class="ap-page-head"><h1>Genel Bakış</h1><p id="apDashSub">Kooperatifin güncel mali durumu</p></div>
+        <div class="ap-cards" id="dashStats"></div>
+
+        <div class="ap-card" style="margin-bottom:1.4rem" id="dashCrmCard" hidden>
+          <div class="dc-head">
+            <div>
+              <div class="ap-card-title" style="margin-bottom:2px">🗂️ Açık Görevler</div>
+              <div class="ap-card-sub" style="margin-bottom:0">CRM'de henüz kapatılmamış görevler — atanan kişiye göre renklendirilmiştir.</div>
+            </div>
+            <button type="button" class="ap-btn-ghost-sm" id="dashCrmGoBtn">CRM'e Git →</button>
+          </div>
+          <div class="ap-tablewrap">
+            <table class="ap-table">
+              <thead><tr><th>Öncelik</th><th>Başlık</th><th>Görevlendirilen</th><th>Tarih</th></tr></thead>
+              <tbody id="dashCrmTable"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="ap-card" style="margin-bottom:1.4rem">
+          <div class="dc-head">
+            <div>
+              <div class="ap-card-title" style="margin-bottom:2px">📈 Üye Kalan Borçları Özeti</div>
+              <div class="ap-card-sub" id="dcSub" style="margin-bottom:0">Başlangıçtan bugüne kümülatif toplam borç, ödeme ve (faiz dahil) kalan borç.</div>
+            </div>
+          </div>
+          <div class="dc-legend">
+            <span class="dc-legend-item"><i style="background:var(--ap-blue)"></i>Toplam Borç</span>
+            <span class="dc-legend-item"><i style="background:var(--ap-green)"></i>Toplam Ödeme</span>
+            <span class="dc-legend-item"><i style="background:var(--ap-red)"></i>Kalan Borç (Faiz Dahil)</span>
+          </div>
+          <div id="debtChartWrap" class="dc-wrap"></div>
+        </div>
+
+        <div class="ap-card ai-card">
+          <div class="ap-card-title">🤖 Yapay Zeka Muhasebe Asistanı</div>
+          <div class="ap-card-sub">Üye borç/ödeme verilerinize dayanarak doğal dilde sorular sorun; asistan cevap versin, gerekirse liste/rapor çıkarsın.</div>
+
+          <div class="ai-examples" id="aiExamples">
+            <button type="button" class="ai-chip">Ali Yılmaz'ın güncel borcu ne?</button>
+            <button type="button" class="ai-chip">Hangi üyeler 3 aydır ödeme yapmıyor? Liste çıkar.</button>
+            <button type="button" class="ai-chip">Kimlerin faizi 100 bin TL'yi geçti? Raporla.</button>
+            <button type="button" class="ai-chip">Bu ay tahsilat ne kadar?</button>
+            <button type="button" class="ai-chip">Aidatını son üç ay düzenli ödeyen üyeleri listele.</button>
+            <button type="button" class="ai-chip">Bu ay tahsilat oranı geçen aya göre nasıl değişti?</button>
+          </div>
+
+          <div class="ai-inputrow">
+            <input id="aiQuestion" placeholder="Bir soru sorun... örn. Ali Yılmaz'ın güncel borcu ne?">
+            <button class="ap-btn-primary" id="aiAskBtn">Sor</button>
+          </div>
+
+          <div id="aiConversation" class="ai-conversation"></div>
+        </div>
+      </div>
+
+      <!-- TAB: CRM / Görevler -->
+      <div id="tab-crm" class="tabpane hide">
+        <div class="ap-page-head"><h1>CRM / Görevler</h1><p>Görevlendirilenlere tarihli görevler atayın, takip edin ve dosya ekleyin. Kendinizle ilişkili açık görevler listenin başında gösterilir.</p></div>
+
+        <div class="ap-card">
+          <div class="ap-card-title" id="taskFormTitle">Görev Ekle</div>
+          <input type="hidden" id="taskEditId">
+          <div class="ap-form-row2">
+            <div class="ap-field"><label>başlık</label><input id="taskTitle" placeholder="örn. Asansör bakım teklifi al"></div>
+            <div class="ap-field"><label>tarih (opsiyonel)</label><input type="date" id="taskDate" class="ap-mono"></div>
+          </div>
+          <div class="ap-form-row2">
+            <div class="ap-field"><label>önem seviyesi</label>
+              <select id="taskPriority">
+                <option value="cok_onemli">Çok Önemli</option>
+                <option value="onemli" selected>Önemli</option>
+                <option value="zaman_bagimsiz">Zaman Bağımsız</option>
+              </select>
+            </div>
+            <div class="ap-field"><label>görevlendirilen</label><select id="taskAssignee"><option value="">— Seçin —</option></select></div>
+          </div>
+          <div class="ap-field"><label>açıklama</label><textarea id="taskDesc" rows="3" placeholder="Görev detayları..."></textarea></div>
+          <div class="ap-form-actions">
+            <button class="ap-btn-primary" id="taskSaveBtn">Görevi Kaydet</button>
+            <button class="ap-btn-ghost hide" id="taskCancelBtn">Vazgeç</button>
+          </div>
+          <div id="taskErr" class="ap-err hide"></div>
+
+          <div id="taskFilesPanel" class="hide" style="margin-top:1.2rem;padding-top:1.2rem;border-top:1px solid var(--ap-brdr)">
+            <div class="ap-card-title" style="font-size:13px;margin-bottom:10px">📎 Ekli Dosyalar</div>
+            <div id="taskFilesList" style="margin-bottom:.8rem"></div>
+            <div class="ap-field-btns" style="align-items:center">
+              <input type="file" id="taskFileInput">
+              <button class="ap-btn-ghost-sm" id="taskFileUploadBtn">Dosya Ekle</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="ap-card" style="margin-top:1.2rem">
+          <div class="ap-crm-filterbar">
+            <div class="ap-search-wrap" style="flex:1;min-width:220px"><span class="ap-search-icon"></span><input id="taskSearch" placeholder="Başlık veya açıklamada ara…"></div>
+            <select id="taskFilterAssignee"><option value="">Tüm Görevlendirilenler</option></select>
+            <select id="taskFilterPriority">
+              <option value="">Tüm Öncelikler</option>
+              <option value="cok_onemli">Çok Önemli</option>
+              <option value="onemli">Önemli</option>
+              <option value="zaman_bagimsiz">Zaman Bağımsız</option>
+            </select>
+            <select id="taskFilterStatus">
+              <option value="acik">Açık</option>
+              <option value="kapali">Kapalı</option>
+              <option value="">Tümü (Geçmiş)</option>
+            </select>
+            <label class="ap-crm-onlymine"><input type="checkbox" id="taskOnlyMine"> Sadece Bana Ait</label>
+          </div>
+          <div class="ap-tablewrap">
+            <table class="ap-table">
+              <thead><tr>
+                <th>Öncelik</th><th>Başlık</th><th>Görevlendirilen</th><th>Tarih</th><th>Durum</th><th class="num">İşlem</th>
+              </tr></thead>
+              <tbody id="taskList"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Üyeler -->
+      <div id="tab-uyeler" class="tabpane hide">
+        <div class="ap-page-head ap-between">
+          <div><h1>Üyeler</h1><p id="memberCountLabel">—</p></div>
+          <div class="ap-toolbar">
+            <button class="ap-btn-outline ap-btn-green" id="exportSummaryBtn">Özet Excel İndir</button>
+            <button class="ap-btn-outline ap-btn-blue" id="sendRemindersBtn">Hatırlatma Gönder</button>
+          </div>
+        </div>
+        <div class="ap-members-grid">
+          <div class="ap-card">
+            <div class="ap-card-title" id="userFormTitle">Yeni Üye Ekle / Düzenle</div>
+            <div class="ap-card-sub">Üye bilgilerini girin ve kaydedin.</div>
+            <input type="hidden" id="editUserId">
+            <div class="ap-form-row2">
+              <div class="ap-field"><label>üye kodu</label><input id="fKod" class="ap-mono" placeholder="örn. A-101"></div>
+              <div class="ap-field"><label>ad soyad</label><input id="fName" placeholder="Ad Soyad"></div>
+            </div>
+            <div class="ap-field"><label>e-posta</label><input id="fEmail" type="email" placeholder="ornek@eposta.com"></div>
+            <div class="ap-field"><label>irtibat telefon</label><input id="fPhone" class="ap-mono" placeholder="05xx xxx xx xx"></div>
+            <div class="ap-field"><label>adres</label><textarea id="fAddress" rows="2" placeholder="Açık adres"></textarea></div>
+            <div class="ap-form-row2">
+              <div class="ap-field"><label>kullanıcı adı</label><input id="fUser" class="ap-mono" placeholder="giriş için kullanıcı adı"></div>
+              <div class="ap-field"><label>şifre <span id="passHint" class="ap-muted"></span></label><input id="fPass" type="password" placeholder="••••••••"></div>
+            </div>
+            <label class="ap-admin-check">
+              <input type="checkbox" id="fAdmin">
+              <span>Yönetici yetkisi ver</span>
+            </label>
+            <div class="ap-form-actions">
+              <button class="ap-btn-primary" id="saveUserBtn">Kaydet</button>
+              <button class="ap-btn-ghost" id="resetUserBtn">Temizle</button>
+            </div>
+          </div>
+
+          <div class="ap-card ap-table-card">
+            <div class="ap-search-wrap"><span class="ap-search-icon"></span><input id="userSearch" placeholder="Kod, ad soyad veya kullanıcı adı ara…"></div>
+            <div class="ap-tablewrap">
+              <table class="ap-table">
+                <thead><tr><th>Kod</th><th>Ad Soyad</th><th>Kullanıcı Adı</th><th>Rol</th><th class="num">Bakiye</th><th class="num">Ödeme Oranı</th><th class="num">İşlem</th></tr></thead>
+                <tbody id="userTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Borç / Ödeme Girişi -->
+      <div id="tab-giris" class="tabpane hide">
+        <div class="ap-page-head"><h1>Borç / Ödeme Girişi</h1><p>Üye seçin, işlem girin ve geçmişi görüntüleyin.</p></div>
+        <div class="ap-entry-grid">
+          <div class="ap-card ap-table-card ap-memberlist-card">
+            <div class="ap-search-wrap"><input id="txUserFilter" placeholder="Üye ara…"></div>
+            <div id="txUserList" class="ap-memberlist"></div>
+          </div>
+
+          <div id="txForm" class="ap-entry-col hide">
+            <div class="ap-card">
+              <div class="ap-selected-head"><span id="txSelName">—</span> <span class="ap-mono ap-muted" id="txSelCode"></span></div>
+              <div class="ap-kind-toggle">
+                <button type="button" class="ap-kindbtn" data-kind="borc" id="txKindBorc">Borç</button>
+                <button type="button" class="ap-kindbtn" data-kind="odeme" id="txKindOdeme">Ödeme</button>
+              </div>
+              <input type="hidden" id="txKind" value="borc">
+              <div class="ap-form-row3">
+                <div class="ap-field"><label>tarih</label><input type="date" id="txDate" class="ap-mono"></div>
+                <div class="ap-field"><label>tutar (₺)</label><input type="number" id="txAmount" min="0" step="0.01" class="ap-mono" placeholder="0,00"></div>
+                <div class="ap-field"><label>tip</label><select id="txType"><option value="">— tip seçin —</option></select></div>
+              </div>
+              <div class="ap-form-row-desc">
+                <div class="ap-field" style="flex:1"><label>açıklama</label><input id="txDesc" placeholder="İsteğe bağlı açıklama"></div>
+                <button class="ap-btn-primary" id="addTxBtn">Ekle</button>
+              </div>
+            </div>
+
+            <div class="ap-cards ap-cards-sm" id="txStats"></div>
+
+            <div class="ap-card ap-table-card">
+              <div class="ap-card-title-row"><div class="ap-card-title">İşlem Geçmişi</div><button class="ap-btn-ghost-sm" id="memberExcelBtn">Bu Üyenin Defteri (Excel)</button></div>
+              <div class="ap-tablewrap">
+                <table class="ap-table">
+                  <thead><tr><th>Tarih</th><th>İşlem</th><th>Tip</th><th>Açıklama</th><th class="num">Tutar</th><th class="num"></th></tr></thead>
+                  <tbody id="txTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Toplu Borçlandırma -->
+      <div id="tab-toplu" class="tabpane hide">
+        <div class="ap-page-head"><h1>Toplu Borçlandırma</h1><p>Girilen borç, kayıtlı tüm üyelere (yönetici hesapları hariç) aynı anda işlenir.</p></div>
+        <div class="ap-bulk-wrap">
+          <div class="ap-warnbox">
+            <div class="ap-warnbox-icon">!</div>
+            <div><strong>Bu işlem geri alınamaz.</strong> Onayladığınızda tüm üyelere aynı borç kaydı eklenir. Devam etmeden önce tutar ve tipi kontrol edin.</div>
+          </div>
+          <div class="ap-card">
+            <div class="ap-form-row2">
+              <div class="ap-field"><label>tarih</label><input type="date" id="btDate" class="ap-mono"></div>
+              <div class="ap-field"><label>tutar (₺)</label><input type="number" id="btAmount" min="0" step="0.01" class="ap-mono" placeholder="0,00"></div>
+            </div>
+            <div class="ap-field"><label>tip</label><select id="btType"></select></div>
+            <div class="ap-field"><label>açıklama</label><textarea id="btDesc" rows="2" placeholder="örn. Temmuz 2026 aylık aidatı"></textarea></div>
+            <label class="ap-neutral-check">
+              <input type="checkbox" id="btScheduleCheck">
+              <span>Tarihinde işle olsun <span class="ap-muted" style="font-weight:400">— seçilen tarih gelene kadar kayıt beklemede tutulur, tarih geldiğinde otomatik işlenir.</span></span>
+            </label>
+            <label class="ap-danger-check" id="btConfirmWrap">
+              <input type="checkbox" id="btConfirmCheck">
+              <span>Bu işlemin geri alınamayacağını ve tüm üyelere uygulanacağını anlıyorum.</span>
+            </label>
+            <button class="ap-btn-bulk" id="bulkBtn" disabled>Tüm Üyelere Borç İşle</button>
+            <div id="btResult" class="ap-muted" style="margin-top:.8rem;font-size:13px"></div>
+          </div>
+
+          <div class="ap-card" id="btScheduleCard" style="margin-top:1.2rem" hidden>
+            <div class="ap-card-title">Zamanlanmış Toplu Borçlandırmalar</div>
+            <div class="ap-card-sub">İleri tarihli olarak kaydedilen, henüz işlenmemiş kayıtlar. Tarihi geldiğinde otomatik olarak tüm üyelere işlenir ve bu listeden kalkar.</div>
+            <div class="ap-tablewrap">
+              <table class="ap-table">
+                <thead><tr><th>Tarih</th><th class="num">Tutar</th><th>Tip</th><th>Açıklama</th><th class="num">İşlem</th></tr></thead>
+                <tbody id="btScheduleTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Toplu Ödeme Girişi -->
+      <div id="tab-topluodeme" class="tabpane hide">
+        <div class="ap-page-head"><h1>Toplu Ödeme Girişi</h1><p>Excel dosyasından çok sayıda ödeme kaydını ilgili üyelere aynı anda işleyin.</p></div>
+        <div class="ap-bulk-wrap" style="max-width:820px">
+          <div class="ap-card">
+            <div class="ap-card-title">Excel Yükle</div>
+            <div class="ap-card-sub">Önce örnek şablonu indirin, kendi verilerinizle doldurun (Üye Kodu, Tarih, Tutar, Tip, Açıklama sütunları) ve buradan yükleyin. Her satır ilgili üyeye ödeme kaydı olarak işlenir.</div>
+            <div class="ap-form-actions" style="margin-bottom:1.1rem">
+              <button class="ap-btn-ghost" id="bulkPayTemplateBtn">⭳ Örnek Şablon İndir</button>
+            </div>
+            <div class="ap-field"><label>excel dosyası (.xlsx)</label><input type="file" id="bulkPayFile" accept=".xlsx"></div>
+            <div class="ap-form-actions">
+              <button class="ap-btn-primary" id="bulkPayUploadBtn">Yükle ve İşle</button>
+            </div>
+          </div>
+
+          <div class="ap-card" id="bulkPayLogCard" style="margin-top:1.2rem" hidden>
+            <div class="ap-card-title">Yükleme Sonucu</div>
+            <div id="bulkPaySummary" style="margin:.4rem 0 1rem;font-size:14px"></div>
+            <div class="ap-tablewrap" id="bulkPayErrWrap" hidden>
+              <table class="ap-table">
+                <thead><tr><th>Satır</th><th>Üye Kodu</th><th>Hata</th></tr></thead>
+                <tbody id="bulkPayErrTable"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Banka Ödeme Yükle -->
+      <div id="tab-bankaodeme" class="tabpane hide">
+        <div class="ap-page-head"><h1>Banka Ödeme Yükle</h1><p>Banka hesap ekstresi excel dosyasını yükleyin; açıklama metninden üye kodu otomatik tespit edilir. Sonucu kontrol edip düzenleyerek aktarabilirsiniz.</p></div>
+
+        <div class="ap-card" style="max-width:680px">
+          <div class="ap-card-title">Ekstre Yükle</div>
+          <div class="ap-card-sub">İşlem Tarihi, Açıklama, İşlem Tutarı sütunlarını içeren .xlsx dosyası seçin. Açıklama metninden (ad soyad veya blok/daire bilgisinden) üye kodu tespit edilmeye çalışılır; emin olunamayan satırlarda üye kodu boş bırakılır — bu satırları elle doldurabilirsiniz.</div>
+          <div class="ap-field"><label>excel dosyası (.xlsx)</label><input type="file" id="bankFile" accept=".xlsx"></div>
+          <div class="ap-form-actions">
+            <button class="ap-btn-primary" id="bankParseBtn">Yükle ve Eşleştir</button>
+          </div>
+        </div>
+
+        <div class="ap-card" id="bankGridCard" style="margin-top:1.2rem" hidden>
+          <div class="ap-card-title">Tespit Edilen Kayıtlar</div>
+          <div class="ap-card-sub" id="bankGridSub"></div>
+          <div class="ap-tablewrap">
+            <table class="ap-table ap-bank-table">
+              <thead><tr>
+                <th style="width:40px">#</th><th style="width:120px">Tarih</th><th>Açıklama</th>
+                <th class="num" style="width:110px">Tutar</th>
+                <th style="width:170px">Üye Kodu</th><th>Durum</th>
+              </tr></thead>
+              <tbody id="bankGridBody"></tbody>
+            </table>
+          </div>
+          <div class="ap-form-actions" style="margin-top:1rem">
+            <button class="ap-btn-primary" id="bankImportBtn">Aktar</button>
+            <span id="bankImportHint" class="ap-card-sub" style="margin:0 0 0 .8rem"></span>
+          </div>
+        </div>
+
+        <div class="ap-card" id="bankLogCard" style="margin-top:1.2rem" hidden>
+          <div class="ap-card-title">Aktarım Günlüğü</div>
+          <div id="bankLogSummary" style="margin:.4rem 0 1rem;font-size:14px"></div>
+          <div class="ap-tablewrap">
+            <table class="ap-table">
+              <thead><tr><th style="width:60px">Satır</th><th style="width:170px">Üye Kodu</th><th>Sonuç</th></tr></thead>
+              <tbody id="bankLogTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: E-posta Bildirim -->
+      <div id="tab-eposta" class="tabpane hide">
+        <div class="ap-page-head"><h1>E-posta Bildirim Ekranı</h1><p>Toplu bilgilendirme e-postaları, mail şablonları ve dijital makbuz gönderimi.</p></div>
+
+        <div class="ap-subtabs">
+          <button class="ap-subtab active" data-subtab="gonder">Toplu Mail Gönderimi</button>
+          <button class="ap-subtab" data-subtab="sablon">Mail Şablonları</button>
+          <button class="ap-subtab" data-subtab="makbuz">Toplu Makbuz Gönderimi</button>
+        </div>
+
+        <!-- SUBTAB 1: Toplu Mail Gönderimi -->
+        <div id="sub-gonder" class="subtabpane">
+          <div class="ap-card">
+            <div class="ap-card-title">Şablon Seç</div>
+            <div class="ap-card-sub">Mail Şablonları sekmesinde oluşturduğunuz şablonlardan birini seçin.</div>
+            <div class="ap-field"><label>mail şablonu</label>
+              <select id="bulkMailTemplate"><option value="">— şablon seçin —</option></select>
+            </div>
+          </div>
+          <div class="ap-card" style="margin-top:1.2rem">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+              <div class="ap-card-title" style="margin-bottom:0">Alıcılar</div>
+              <div class="ap-mono ap-muted" id="bulkMailCount">0 üye seçili</div>
+            </div>
+            <div class="ap-card-sub">Varsayılan olarak e-postası tanımlı tüm üyeler seçili gelir.</div>
+            <div class="ap-form-actions">
+              <input id="bulkMailSearch" placeholder="üye ara..." style="max-width:260px">
+              <button class="ap-btn-ghost" id="bulkMailSelectAll">Tümünü Seç</button>
+              <button class="ap-btn-ghost" id="bulkMailSelectNone">Hiçbirini Seçme</button>
+            </div>
+            <div class="ap-checklist" id="bulkMailList"></div>
+            <div class="ap-form-actions">
+              <button class="ap-btn-primary" id="bulkMailSendBtn">Gönder</button>
+            </div>
+            <div id="bulkMailMsg" class="ap-muted" style="margin-top:.6rem;font-size:12.5px"></div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 2: Mail Şablonları -->
+        <div id="sub-sablon" class="subtabpane hide">
+          <div class="ap-tpl-wrap">
+            <div class="ap-card ap-tpl-list-card">
+              <div class="ap-card-title">Şablonlar</div>
+              <div class="ap-form-actions"><button class="ap-btn-primary" id="tplNewBtn">+ Yeni Şablon</button></div>
+              <div id="tplList" class="ap-tpl-list"></div>
+            </div>
+            <div class="ap-card">
+              <input type="hidden" id="tplEditId">
+              <div class="ap-field"><label>şablon adı</label><input id="tplName" placeholder="örn. Aidat Bilgilendirme"></div>
+              <div class="ap-tokens">
+                <button type="button" class="ap-token" data-target="tplBody" data-token="{{ad}}">{{ad}}</button>
+                <button type="button" class="ap-token" data-target="tplBody" data-token="{{kod}}">{{kod}}</button>
+                <button type="button" class="ap-token" data-target="tplBody" data-token="{{toplam_borc}}">{{toplam_borc}}</button>
+                <button type="button" class="ap-token" data-target="tplBody" data-token="{{toplam_odeme}}">{{toplam_odeme}}</button>
+                <button type="button" class="ap-token" data-target="tplBody" data-token="{{toplam_faiz}}">{{toplam_faiz}}</button>
+                <button type="button" class="ap-token" data-target="tplBody" data-token="{{genel_toplam}}">{{genel_toplam}}</button>
+                <button type="button" class="ap-token" data-target="tplBody" data-token="{{ekstre_tarihi}}">{{ekstre_tarihi}}</button>
+              </div>
+              <div class="ap-field"><label>konu</label><input id="tplSubject"></div>
+              <div class="ap-field"><label>HTML içerik</label><textarea id="tplBody" rows="10" class="ap-mono"></textarea></div>
+              <label class="ap-check"><input type="checkbox" id="tplAttachStatement"><span>Gönderilirken üyenin güncel borç ekstresini PDF eki olarak ekle</span></label>
+              <div class="ap-form-actions">
+                <button class="ap-btn-primary" id="tplSaveBtn">Kaydet</button>
+                <button class="ap-btn-ghost" id="tplCancelBtn">Vazgeç</button>
+                <button class="ap-btn-danger hide" id="tplDeleteBtn">Sil</button>
+              </div>
+              <div id="tplMsg" class="ap-muted" style="margin-top:.6rem;font-size:12.5px"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBTAB 3: Toplu Makbuz Gönderimi -->
+        <div id="sub-makbuz" class="subtabpane hide">
+          <div class="ap-card">
+            <div class="ap-card-title">Tarih Aralığı</div>
+            <div class="ap-card-sub">Seçilen tarih aralığında yapılan ödemelerin dijital makbuzları listelenir.</div>
+            <div class="ap-form-row4">
+              <div class="ap-field"><label>başlangıç</label><input type="date" id="rcptFrom" class="ap-mono"></div>
+              <div class="ap-field"><label>bitiş</label><input type="date" id="rcptTo" class="ap-mono"></div>
+              <div class="ap-field-btns"><button class="ap-btn-primary" id="rcptListBtn">Listele</button></div>
+            </div>
+          </div>
+
+          <div class="ap-card" style="margin-top:1.2rem">
+            <div class="ap-card-title">Mail İçeriği</div>
+            <div class="ap-card-sub">Bu şablon, listedeki tüm makbuzlar için ortak kullanılır.</div>
+            <div class="ap-tokens">
+              <button type="button" class="ap-token" data-target="rcptBody" data-token="{{ad}}">{{ad}}</button>
+              <button type="button" class="ap-token" data-target="rcptBody" data-token="{{kod}}">{{kod}}</button>
+              <button type="button" class="ap-token" data-target="rcptBody" data-token="{{makbuz_no}}">{{makbuz_no}}</button>
+              <button type="button" class="ap-token" data-target="rcptBody" data-token="{{odeme_tutari}}">{{odeme_tutari}}</button>
+              <button type="button" class="ap-token" data-target="rcptBody" data-token="{{odeme_tarihi}}">{{odeme_tarihi}}</button>
+              <button type="button" class="ap-token" data-target="rcptBody" data-token="{{bakiye}}">{{bakiye}}</button>
+            </div>
+            <div class="ap-field"><label>konu</label><input id="rcptSubject"></div>
+            <div class="ap-field"><label>HTML içerik</label><textarea id="rcptBody" rows="8" class="ap-mono"></textarea></div>
+            <div class="ap-form-actions"><button class="ap-btn-ghost" id="rcptSettingsSaveBtn">Şablonu Kaydet</button></div>
+          </div>
+
+          <div class="ap-card ap-table-card" style="margin-top:1.2rem">
+            <div class="ap-card-title-row">
+              <div class="ap-card-title">Ödemeler <span id="rcptCount" class="ap-muted"></span></div>
+              <button class="ap-btn-primary" id="rcptSendBtn">Tümünü Gönder</button>
+            </div>
+            <div class="ap-tablewrap">
+              <table class="ap-table">
+                <thead><tr><th>Tarih</th><th>Üye</th><th>Makbuz No</th><th class="num">Tutar</th><th>E-posta</th><th></th></tr></thead>
+                <tbody id="rcptTable"></tbody>
+              </table>
+            </div>
+            <div id="rcptMsg" class="ap-muted" style="margin:.6rem 18px 14px;font-size:12.5px"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Yedekleme -->
+      <div id="tab-yedekleme" class="tabpane hide">
+        <div class="ap-page-head"><h1>Yedekleme</h1><p>Veritabanı yedekleme, otomatik zamanlama ve geri yükleme.</p></div>
+
+        <div class="ap-params-wrap" style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+          <div class="ap-card">
+            <div class="ap-card-title">Manuel Yedekleme</div>
+            <div class="ap-card-sub">Veritabanının şu anki tutarlı bir kopyasını hemen oluşturur.</div>
+            <div class="ap-form-actions">
+              <button class="ap-btn-primary" id="backupNowLocalBtn">⭳ Bilgisayara Yedekle</button>
+              <button class="ap-btn-outline ap-btn-blue" id="backupNowDriveBtn">☁ Google Drive'a Yedekle</button>
+            </div>
+            <div id="backupNowMsg" class="ap-muted" style="margin-top:.6rem;font-size:12.5px"></div>
+          </div>
+
+          <div class="ap-card">
+            <div class="ap-card-title">Otomatik Yedekleme Zamanlaması</div>
+            <div class="ap-card-sub">Belirlediğiniz sıklıkta arka planda otomatik yedek alınır.</div>
+            <label class="ap-check"><input type="checkbox" id="bkEnabled"><span>Otomatik yedeklemeyi etkinleştir</span></label>
+            <div class="ap-form-row2">
+              <div class="ap-field"><label>sıklık</label>
+                <select id="bkFrequency"><option value="daily">Her gün</option><option value="weekly">Haftada bir</option></select>
+              </div>
+              <div class="ap-field" id="bkDayOfWeekWrap"><label>gün</label>
+                <select id="bkDayOfWeek">
+                  <option value="1">Pazartesi</option><option value="2">Salı</option><option value="3">Çarşamba</option>
+                  <option value="4">Perşembe</option><option value="5">Cuma</option><option value="6">Cumartesi</option><option value="0">Pazar</option>
+                </select>
+              </div>
+            </div>
+            <div class="ap-form-row2">
+              <div class="ap-field"><label>saat (0-23)</label><input type="number" id="bkHour" min="0" max="23" class="ap-mono"></div>
+              <div class="ap-field"><label>dakika (0-59)</label><input type="number" id="bkMinute" min="0" max="59" class="ap-mono"></div>
+            </div>
+            <label class="ap-check"><input type="checkbox" id="bkDestLocal"><span>Bilgisayara kaydet</span></label>
+            <label class="ap-check"><input type="checkbox" id="bkDestDrive"><span>Google Drive'a yükle</span></label>
+            <div class="ap-form-actions"><button class="ap-btn-primary" id="bkSaveBtn">Kaydet</button></div>
+            <div id="bkStatus" class="ap-muted" style="margin-top:.6rem;font-size:12.5px"></div>
+          </div>
+        </div>
+
+        <div class="ap-card ap-table-card" style="margin-top:1.2rem">
+          <div class="ap-card-title-row">
+            <div class="ap-card-title">Geri Yükleme</div>
+            <div>
+              <input type="file" id="restoreFileInput" accept=".db" class="hide">
+              <button class="ap-btn-ghost" id="restoreUploadBtn">Bilgisayardan Gözat ve Geri Yükle</button>
+            </div>
+          </div>
+          <div style="padding:14px 18px 0" class="ap-card-sub">Yerel Yedekler</div>
+          <div class="ap-tablewrap">
+            <table class="ap-table">
+              <thead><tr><th>Dosya</th><th>Boyut</th><th>Tarih</th><th></th></tr></thead>
+              <tbody id="backupLocalTable"></tbody>
+            </table>
+          </div>
+          <div style="padding:14px 18px 0" class="ap-card-sub" id="backupDriveLabel">Google Drive Yedekleri</div>
+          <div class="ap-tablewrap">
+            <table class="ap-table">
+              <thead><tr><th>Dosya</th><th>Boyut</th><th>Tarih</th><th></th></tr></thead>
+              <tbody id="backupDriveTable"></tbody>
+            </table>
+          </div>
+          <div id="restoreMsg" class="ap-muted" style="margin:.6rem 18px 14px;font-size:12.5px"></div>
+        </div>
+      </div>
+
+      <!-- TAB: Kooperatif Daireleri -->
+      <div id="tab-daireler" class="tabpane hide">
+        <div class="ap-page-head"><h1>Kooperatif Daireleri</h1><p>Blok/daire bilgileri, oda sayısı, m², daire fiyatı ve üye ilişkilendirmesi.</p></div>
+
+        <div class="ap-card">
+          <input type="hidden" id="unitEditId">
+          <div class="ap-form-row2">
+            <div class="ap-field"><label>Blok Daire Bilgisi</label><input id="unitBlokDaire" placeholder="örn. F2 Blok Daire 31"></div>
+            <div class="ap-field"><label>Oda Sayısı</label>
+              <select id="unitRoomCount"><option value="1+1">1+1</option><option value="2+1">2+1</option><option value="3+1">3+1</option></select>
+            </div>
+          </div>
+          <div class="ap-form-row2">
+            <div class="ap-field"><label>m²</label><input type="number" id="unitM2" min="0" step="0.01" class="ap-mono" placeholder="0"></div>
+            <div class="ap-field"><label>Daire Fiyatı (2022)</label><input type="number" id="unitPrice" min="0" step="0.01" class="ap-mono" placeholder="0,00"></div>
+          </div>
+          <div class="ap-field"><label>Üye İlişkilendir</label>
+            <select id="unitUserId"></select>
+          </div>
+          <div id="unitErr" class="ap-err hide"></div>
+          <div class="ap-form-actions">
+            <button class="ap-btn-primary" id="unitSaveBtn">Ekle</button>
+            <button class="ap-btn-ghost hide" id="unitCancelBtn">Vazgeç</button>
+          </div>
+        </div>
+
+        <div class="ap-card ap-table-card" style="margin-top:1.2rem">
+          <div class="ap-card-title-row">
+            <div class="ap-card-title">Daireler</div>
+            <input id="unitSearch" placeholder="blok/daire veya üye ara..." style="max-width:260px">
+          </div>
+          <div class="ap-tablewrap">
+            <table class="ap-table">
+              <thead><tr><th>Blok Daire</th><th>Oda Sayısı</th><th class="num">m²</th><th class="num">Daire Fiyatı (2022)</th><th>Üye</th><th class="num"></th></tr></thead>
+              <tbody id="unitList"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Gider Takibi -->
+      <div id="tab-gider" class="tabpane hide">
+        <div class="ap-page-head"><h1>Gider Takibi</h1><p>Kooperatif giderlerinin ve ödemelerinin kaydı.</p></div>
+
+        <div class="ap-card">
+          <input type="hidden" id="expEditId">
+          <div class="ap-form-row2">
+            <div class="ap-field"><label>Giderin Tarihi</label><input type="date" id="expExpenseDate" class="ap-mono"></div>
+            <div class="ap-field"><label>Gider Tutarı (₺)</label><input type="number" id="expExpenseAmount" min="0" step="0.01" class="ap-mono" placeholder="0,00"></div>
+          </div>
+          <div class="ap-form-row2">
+            <div class="ap-field"><label>Ödeme Tarihi</label><input type="date" id="expPaymentDate" class="ap-mono"></div>
+            <div class="ap-field"><label>Ödeme Tutarı (₺)</label><input type="number" id="expPaymentAmount" min="0" step="0.01" class="ap-mono" placeholder="0,00"></div>
+          </div>
+          <div class="ap-field"><label>Gider Fatura/Makbuz Numarası</label><input id="expInvoiceNo" class="ap-mono" placeholder="örn. FTR-2026-00123"></div>
+          <div class="ap-field"><label>Gider Açıklaması</label><textarea id="expDescription" rows="2" placeholder="örn. Asansör bakım gideri"></textarea></div>
+          <div id="expErr" class="ap-err hide"></div>
+          <div class="ap-form-actions">
+            <button class="ap-btn-primary" id="expSaveBtn">Ekle</button>
+            <button class="ap-btn-ghost hide" id="expCancelBtn">Vazgeç</button>
+          </div>
+        </div>
+
+        <div class="ap-card ap-table-card" style="margin-top:1.2rem">
+          <div class="ap-card-title-row">
+            <div class="ap-card-title">Giderler</div>
+            <input id="expSearch" placeholder="açıklama/fatura no ara..." style="max-width:260px">
+          </div>
+          <div class="ap-tablewrap">
+            <table class="ap-table">
+              <thead><tr><th>Giderin Tarihi</th><th class="num">Gider Tutarı</th><th>Ödeme Tarihi</th><th class="num">Ödeme Tutarı</th><th>Fatura/Makbuz No</th><th>Açıklama</th><th class="num"></th></tr></thead>
+              <tbody id="expList"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Kooperatif Borçları -->
+      <div id="tab-borclar" class="tabpane hide">
+        <div class="ap-page-head"><h1>Kooperatif Borçları</h1><p>Kooperatifin borçlu olduğu firma/şahısların kaydı.</p></div>
+
+        <div class="ap-card">
+          <input type="hidden" id="debtEditId">
+          <div class="ap-form-row2">
+            <div class="ap-field"><label>Alacaklı</label><input id="debtCreditor" placeholder="örn. ABC İnşaat Ltd. Şti."></div>
+            <div class="ap-field"><label>Tutar (₺)</label><input type="number" id="debtAmount" min="0" step="0.01" class="ap-mono" placeholder="0,00"></div>
+          </div>
+          <div class="ap-field"><label>Açıklama</label><textarea id="debtDescription" rows="2" placeholder="örn. Cephe tadilatı bakiye borcu"></textarea></div>
+          <div id="debtErr" class="ap-err hide"></div>
+          <div class="ap-form-actions">
+            <button class="ap-btn-primary" id="debtSaveBtn">Ekle</button>
+            <button class="ap-btn-ghost hide" id="debtCancelBtn">Vazgeç</button>
+          </div>
+        </div>
+
+        <div class="ap-card ap-table-card" style="margin-top:1.2rem">
+          <div class="ap-card-title-row">
+            <div class="ap-card-title">Borçlar</div>
+            <input id="debtSearch" placeholder="alacaklı ara..." style="max-width:260px">
+          </div>
+          <div class="ap-tablewrap">
+            <table class="ap-table">
+              <thead><tr><th>Alacaklı</th><th>Açıklama</th><th class="num">Tutar</th><th>Güncelleme Tarihi</th><th class="num"></th></tr></thead>
+              <tbody id="debtList"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Demirbaş Listesi -->
+      <div id="tab-demirbas" class="tabpane hide">
+        <div class="ap-page-head"><h1>Demirbaş Listesi</h1><p>Kooperatife ait demirbaşların kaydı.</p></div>
+
+        <div class="ap-card">
+          <input type="hidden" id="assetEditId">
+          <div class="ap-form-row2">
+            <div class="ap-field"><label>Demirbaş Adı</label><input id="assetName" placeholder="örn. Su Motoru"></div>
+            <div class="ap-field" style="max-width:130px"><label>Adedi</label><input type="number" id="assetQuantity" min="0" step="1" class="ap-mono" placeholder="1"></div>
+          </div>
+          <div class="ap-form-row2">
+            <div class="ap-field"><label>Alış Tarihi</label><input type="date" id="assetPurchaseDate" class="ap-mono"></div>
+            <div class="ap-field"><label>Alış Tutarı (₺)</label><input type="number" id="assetPurchaseAmount" min="0" step="0.01" class="ap-mono" placeholder="0,00"></div>
+          </div>
+          <div class="ap-field"><label>Açıklama</label><textarea id="assetDescription" rows="2" placeholder="örn. Bahçe sulama motoru"></textarea></div>
+          <div id="assetErr" class="ap-err hide"></div>
+          <div class="ap-form-actions">
+            <button class="ap-btn-primary" id="assetSaveBtn">Ekle</button>
+            <button class="ap-btn-ghost hide" id="assetCancelBtn">Vazgeç</button>
+          </div>
+        </div>
+
+        <div class="ap-card ap-table-card" style="margin-top:1.2rem">
+          <div class="ap-card-title-row">
+            <div class="ap-card-title">Demirbaşlar</div>
+            <input id="assetSearch" placeholder="demirbaş ara..." style="max-width:260px">
+          </div>
+          <div class="ap-tablewrap">
+            <table class="ap-table">
+              <thead><tr><th>Demirbaş Adı</th><th class="num">Adedi</th><th>Alış Tarihi</th><th class="num">Alış Tutarı</th><th>Açıklama</th><th class="num"></th></tr></thead>
+              <tbody id="assetList"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Parametreler -->
+      <div id="tab-param" class="tabpane hide">
+        <div class="ap-page-head"><h1>Parametreler</h1><p>Faiz oranları, e-posta sunucusu ve hatırlatma şablonu.</p></div>
+        <div class="ap-params-wrap">
+          <div class="ap-card">
+            <div class="ap-card-title">Faiz Oranı Tanımları</div>
+            <div class="ap-card-sub">Tarih aralığına göre uygulanacak gecikme faizi oranları. Tarih aralıkları birbiriyle çakışamaz.</div>
+            <input type="hidden" id="paramEditId">
+            <div class="ap-form-row4">
+              <div class="ap-field"><label>başlangıç</label><input type="date" id="paramStart" class="ap-mono"></div>
+              <div class="ap-field"><label>bitiş</label><input type="date" id="paramEnd" class="ap-mono"></div>
+              <div class="ap-field"><label>oran (%)</label><input type="number" id="paramRate" min="0" step="0.01" class="ap-mono" placeholder="0,00"></div>
+              <div class="ap-field-btns">
+                <button class="ap-btn-primary" id="paramSaveBtn">Ekle</button>
+                <button class="ap-btn-ghost hide" id="paramCancelBtn">Vazgeç</button>
+              </div>
+            </div>
+            <div id="paramErr" class="ap-err hide"></div>
+            <div class="ap-tablewrap">
+              <table class="ap-table">
+                <thead><tr><th>Başlangıç</th><th>Bitiş</th><th class="num">Oran</th><th class="num"></th></tr></thead>
+                <tbody id="paramList"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="ap-card">
+            <div class="ap-card-title">Hareket Tipleri</div>
+            <div class="ap-card-sub">Borç/Ödeme girişinde seçilebilecek hareket tipleri. Her tip ya Borç ya da Ödeme türüne aittir.</div>
+            <input type="hidden" id="txTypeEditId">
+            <div class="ap-form-row-txtype">
+              <div class="ap-field"><label>tip adı</label><input id="txTypeName" placeholder="örn. Aylık Aidat"></div>
+              <div class="ap-field" style="max-width:160px"><label>tür</label>
+                <select id="txTypeKind"><option value="borc">Borç</option><option value="odeme">Ödeme</option></select>
+              </div>
+              <div class="ap-field-btns">
+                <button class="ap-btn-primary" id="txTypeSaveBtn">Ekle</button>
+                <button class="ap-btn-ghost hide" id="txTypeCancelBtn">Vazgeç</button>
+              </div>
+            </div>
+            <div id="txTypeErr" class="ap-err hide"></div>
+            <div class="ap-tablewrap">
+              <table class="ap-table">
+                <thead><tr><th>Tip Adı</th><th>Tür</th><th class="num"></th></tr></thead>
+                <tbody id="txTypeList"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="ap-card">
+            <div class="ap-card-title">Görevlendirilenler</div>
+            <div class="ap-card-sub">CRM'de görev atanabilecek kişiler. Bir üyeyle ilişkilendirmek isteğe bağlıdır — ilişkisiz görevliler de tanımlanabilir. Kendisiyle ilişkilendirilen yönetici, girişte kendi görevlerini öncelikli görür.</div>
+            <input type="hidden" id="assigneeEditId">
+            <div class="ap-form-row-assignee">
+              <div class="ap-field"><label>ad</label><input id="assigneeName" placeholder="örn. Ahmet Kaya"></div>
+              <div class="ap-field"><label>renk</label><input type="color" id="assigneeColor" value="#4f7cf0"></div>
+              <div class="ap-field"><label>üye ile ilişkilendir (opsiyonel)</label><select id="assigneeUser"><option value="">— Yok —</option></select></div>
+              <div class="ap-field-btns">
+                <button class="ap-btn-primary" id="assigneeSaveBtn">Ekle</button>
+                <button class="ap-btn-ghost hide" id="assigneeCancelBtn">Vazgeç</button>
+              </div>
+            </div>
+            <div id="assigneeErr" class="ap-err hide"></div>
+            <div class="ap-tablewrap">
+              <table class="ap-table">
+                <thead><tr><th>Renk</th><th>Ad</th><th>İlişkili Üye</th><th class="num"></th></tr></thead>
+                <tbody id="assigneeList"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="ap-card">
+            <div class="ap-card-title">Yapay Zeka Ayarları</div>
+            <div class="ap-card-sub">Genel Bakış'taki Yapay Zeka Muhasebe Asistanı'nın kullanacağı Anthropic (Claude) API anahtarı. Anahtar veritabanında saklanır; sorular yanıtlanırken üye borç/ödeme verileri Anthropic'e gönderilir.</div>
+            <div class="ap-form-row2">
+              <div class="ap-field"><label>API anahtarı</label><input type="password" id="aiApiKey" class="ap-mono" placeholder="sk-ant-..."></div>
+              <div class="ap-field"><label>model</label><input id="aiModel" class="ap-mono" placeholder="claude-sonnet-5"></div>
+            </div>
+            <div class="ap-form-actions">
+              <button class="ap-btn-primary" id="aiSettingsSaveBtn">Kaydet</button>
+            </div>
+            <div id="aiSettingsMsg" class="ap-muted" style="margin-top:.6rem;font-size:12.5px"></div>
+          </div>
+
+          <div class="ap-card">
+            <div class="ap-card-title">SMTP Ayarları</div>
+            <div class="ap-card-sub">Hatırlatma e-postalarının gönderileceği posta sunucusu. Bu bilgiler veritabanında saklanır.</div>
+            <div class="ap-form-row2">
+              <div class="ap-field"><label>sunucu</label><input id="smtpHost" class="ap-mono" placeholder="örn. smtp.gmail.com"></div>
+              <div class="ap-field" style="max-width:130px"><label>port</label><input type="number" id="smtpPort" class="ap-mono" placeholder="587"></div>
+            </div>
+            <div class="ap-form-row2">
+              <div class="ap-field"><label>kullanıcı adı</label><input id="smtpUser" class="ap-mono" placeholder="smtp kullanıcı adı / e-posta"></div>
+              <div class="ap-field"><label>şifre</label><input type="password" id="smtpPassword" placeholder="smtp şifresi / uygulama şifresi"></div>
+            </div>
+            <div class="ap-form-row2">
+              <div class="ap-field"><label>gönderen e-posta</label><input type="email" id="smtpFrom" class="ap-mono" placeholder="bildirim@kooperatif.com"></div>
+              <div class="ap-field"><label>gönderen adı</label><input id="smtpFromName" placeholder="Kooperatif Aidat Takip"></div>
+            </div>
+            <label class="ap-check"><input type="checkbox" id="smtpTls" checked><span>StartTLS kullan</span></label>
+            <div class="ap-form-actions">
+              <button class="ap-btn-primary" id="mailSettingsSaveBtn">Kaydet</button>
+            </div>
+            <div id="mailSettingsMsg" class="ap-muted" style="margin-top:.6rem;font-size:12.5px"></div>
+          </div>
+
+          <div class="ap-card">
+            <div class="ap-card-title">Google Drive Ayarları</div>
+            <div class="ap-card-sub">Yedeklerin Google Drive'a yüklenebilmesi için Google Cloud Console'dan alacağınız OAuth kimlik bilgileri gerekir.</div>
+            <div class="ap-form-row2">
+              <div class="ap-field"><label>Client ID</label><input id="gdClientId" class="ap-mono" placeholder="xxxxxxxx.apps.googleusercontent.com"></div>
+              <div class="ap-field"><label>Client Secret</label><input type="password" id="gdClientSecret" class="ap-mono"></div>
+            </div>
+            <div class="ap-field"><label>yönlendirme (redirect) URI — Google Cloud Console'da bunu "Authorized redirect URIs" alanına ekleyin</label><input id="gdRedirectUri" class="ap-mono" readonly></div>
+            <div class="ap-form-actions">
+              <button class="ap-btn-primary" id="gdSaveBtn">Kaydet</button>
+              <button class="ap-btn-outline ap-btn-blue" id="gdConnectBtn">Google ile Bağlan</button>
+              <button class="ap-btn-danger hide" id="gdDisconnectBtn">Bağlantıyı Kaldır</button>
+            </div>
+            <div id="gdStatus" class="ap-muted" style="margin-top:.6rem;font-size:12.5px"></div>
+          </div>
+
+          <div class="ap-card">
+            <div class="ap-card-title">Hatırlatma E-postası Şablonu</div>
+            <div class="ap-card-sub">Yer tutucular üye verisiyle otomatik değiştirilir. Eklemek için tıklayın.</div>
+            <div class="ap-tokens">
+              <button type="button" class="ap-token" data-token="{{ad}}">{{ad}}</button>
+              <button type="button" class="ap-token" data-token="{{toplam_borc}}">{{toplam_borc}}</button>
+              <button type="button" class="ap-token" data-token="{{toplam_odeme}}">{{toplam_odeme}}</button>
+              <button type="button" class="ap-token" data-token="{{toplam_faiz}}">{{toplam_faiz}}</button>
+              <button type="button" class="ap-token" data-token="{{bakiye}}">{{bakiye}}</button>
+            </div>
+            <div class="ap-field"><label>konu</label><input id="reminderSubject" placeholder="Aidat Borç Hatırlatması"></div>
+            <div class="ap-field"><label>HTML içerik</label><textarea id="reminderBody" rows="11" class="ap-mono"></textarea></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB: Üye Bilgi Değişiklikleri -->
+      <div id="tab-degisiklik" class="tabpane hide">
+        <div class="ap-page-head"><h1>Üye Bilgi Değişiklikleri</h1><p>Üyelerin kendi ekranlarından yaptıkları iletişim bilgisi güncellemeleri.</p></div>
+        <div class="ap-card ap-table-card">
+          <div class="ap-tablewrap">
+            <table class="ap-table change-table">
+              <thead><tr><th>Tarih</th><th>Üye Kodu</th><th>Ünvan</th><th>Alan</th><th>Değişiklik</th></tr></thead>
+              <tbody id="changeTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- MODAL: Üye Sil -->
+<div id="deleteModal" class="ap-modal-overlay hide">
+  <div class="ap-modal ap-modal-danger">
+    <div class="ap-modal-head"><div class="ap-modal-icon ap-modal-icon-danger">!</div><div class="ap-modal-title">Üyeyi sil</div></div>
+    <p class="ap-modal-text"><strong id="deleteModalName"></strong> adlı üyeyi ve tüm işlem geçmişini kalıcı olarak silmek üzeresiniz. Bu işlem geri alınamaz.</p>
+    <div class="ap-modal-actions">
+      <button class="ap-btn-ghost" id="deleteModalCancel">Vazgeç</button>
+      <button class="ap-btn-danger" id="deleteModalConfirm">Evet, Sil</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Toplu Borçlandırma Onayı -->
+<div id="bulkModal" class="ap-modal-overlay hide">
+  <div class="ap-modal ap-modal-warn">
+    <div class="ap-modal-head"><div class="ap-modal-icon ap-modal-icon-warn">!</div><div class="ap-modal-title">Toplu borçlandırmayı onayla</div></div>
+    <p class="ap-modal-text">Bu borç kaydı <strong id="bulkModalCount"></strong> üyenin tümüne eklenecek. İşlem geri alınamaz. Devam etmek istiyor musunuz?</p>
+    <div class="ap-modal-actions">
+      <button class="ap-btn-ghost" id="bulkModalCancel">Vazgeç</button>
+      <button class="ap-btn-warn" id="bulkModalConfirm">Onayla ve İşle</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>

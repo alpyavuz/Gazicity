@@ -1,0 +1,30 @@
+# ---- Derleme çıktıları ----
+bin/
+obj/
+publish/
+
+# ---- Gerçek üye/finansal veriler — asla depoya gönderilmez ----
+koop.db
+koop.db-shm
+koop.db-wal
+*.db
+*.db-shm
+*.db-wal
+backups/
+crm_files/
+banka/
+import/
+~$*.xlsx
+~$*.xls
+
+# ---- Gizli/ortama özel ayarlar ----
+appsettings.json
+
+# ---- Araç/IDE ----
+.claude/
+.vs/
+*.user
+
+# ---- Windows ----
+Thumbs.db
+desktop.ini
